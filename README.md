@@ -24,12 +24,12 @@ Every part of the tool is shaped for that loop:
 
 ### Install the skill, or your agent will guess
 
-The tool alone is not enough. An agent that has never seen sci_anim does not know the scene file's 31 object types and 17 animation types, how to pace a lesson, or the check-and-fix loop. The **sci-anim skill** teaches it all of that. The skill is a folder of Markdown files and examples that agents load when you ask for a video.
+The tool alone is not enough. An agent that has never seen sci_anim does not know the scene file's 31 object types and 17 animation types, how to pace a lesson, or the check-and-fix loop. The **sci-anim skill** teaches it all of that. The skill is a folder of Markdown files and examples that your agent reads when you name the skill.
 
-The binary carries the skill that matches its version, and installs it with one command:
+The binary carries the skill that matches its version, and installs it with one command, here for Claude Code:
 
 ```sh
-sci_anim skill install
+sci_anim skill install --to ~/.claude/skills
 ```
 
 Without the skill, an agent writes scene files by trial and error against `validate`, and makes videos that pass the checks but teach badly. With it, the agent follows a tested process. It plans each step's duration, reads the reference for its subject, copies from working examples, runs `check-layout`, and looks at every contact sheet before it renders.
@@ -62,14 +62,14 @@ The skill holds:
 3. Install the skill:
 
     ```sh
-    sci_anim skill install
+    sci_anim skill install --to ~/.claude/skills
     ```
 
-    Inside a git repository, it asks whether to install the skill for that repository or for your user. See [Install the skill for a project or for your user](#install-the-skill-for-a-project-or-for-your-user).
+    That is the skills folder of Claude Code. For another agent, or for one project, see [Install the skill for a project or for your user](#install-the-skill-for-a-project-or-for-your-user).
 
-4. Ask your agent for a video. If the agent was already running, start a new session so it loads the skill:
+4. Ask your agent for a video, and name the skill, since an agent does not load it on its own. In Claude Code, type `/sci-anim` before your request. If the agent was already running, start a new session so it finds the skill:
 
-    > Make a 60-second video that shows why the derivative of x² is 2x, with a secant line that slides into the tangent.
+    > /sci-anim Make a 60-second video that shows why the derivative of x² is 2x, with a secant line that slides into the tangent.
 
     The agent writes a scene file, checks it and renders an MP4. It tells you the video's path, its duration, and what it teaches.
 
@@ -158,20 +158,19 @@ Each command is described in full in the [command reference](docs/cli.md).
 | `sci_anim render <scene_file> -o <mp4>` | Renders the whole scene to an MP4 with its sounds. |
 | `sci_anim check-layout <scene_file> --out <folder>` | Prints each layout fault, and writes `stages.txt` and contact sheets. |
 | `sci_anim schema` | Prints the JSON Schema of a scene file. |
-| `sci_anim skill install` | Installs the sci-anim skill this binary carries. |
+| `sci_anim skill install --to <skills folder>` | Installs the sci-anim skill this binary carries. |
 | `sci_anim --version` | Prints the version and the git commit the binary was built from. |
 
 ## Install the skill for a project or for your user
 
-`sci_anim skill install` writes the skill into the `sci-anim` folder of each skills folder it installs into:
+`sci_anim skill install --to <skills folder>` writes the skill into the `sci-anim` folder of that skills folder. Give `--to` once for each folder:
 
-- `--user` installs for your user, into `~/.claude/skills` and `~/.agents/skills`, for each of `~/.claude` and `~/.agents` that exists. With neither, it uses `~/.agents/skills`.
-- `--project` installs for one repository, into the same folders under its root. Commit them, and everyone who clones the repository gets the skill.
-- `--to <skills folder>` installs into that folder. Give it once for each folder.
+- For your user, give `~/.claude/skills` for Claude Code, or `~/.agents/skills` for other agents.
+- For one project, give `.claude/skills` or `.agents/skills` at the root of its repository. Commit the folder, and everyone who clones the repository gets the skill.
 
-With no flag, a person at a terminal inside a git repository is asked which to do. An agent, a script, or a run outside a repository installs for the user.
+With no `--to`, it installs into `$VID_TOOL_SKILL_DIR/skills` when `VID_TOOL_SKILL_DIR` is set. Otherwise it installs nothing and exits 2.
 
-The skill must match the binary. After you upgrade sci_anim, run `sci_anim skill install` again. It replaces the skill it installed before, so do not keep your own files in that folder.
+The skill must match the binary. After you upgrade sci_anim, run the same `sci_anim skill install` command again. It replaces the skill it installed before, so do not keep your own files in that folder.
 
 To work on the skill itself, link the folder from your checkout instead, for example for Claude Code:
 

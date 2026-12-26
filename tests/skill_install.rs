@@ -1,5 +1,6 @@
 //! `sci_anim skill install` writes the skill the binary was built with into a skills folder,
-//! replaces an earlier install, and never writes through a link.
+//! replaces an earlier install atomically, writes `VERSION` matching `sci_anim --version`, and
+//! never writes through a link or into global home directories by default.
 
 mod common;
 
@@ -13,7 +14,6 @@ use serde_json::json;
 
 const SKILL: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/skills/sci-anim");
 
-/// Every file under `dir`, by its path from `dir`, with its bytes.
 fn files_under(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     fn walk(root: &Path, dir: &Path, files: &mut BTreeMap<PathBuf, Vec<u8>>) {
         for entry in std::fs::read_dir(dir).unwrap() {
@@ -33,6 +33,26 @@ fn files_under(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     files
 }
 
+fn expected_skill_files() -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut expected = files_under(Path::new(SKILL));
+    let out = Command::new(env!("CARGO_BIN_EXE_sci_anim"))
+        .arg("--version")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let first_line = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()
+        .to_string();
+    expected.insert(
+        PathBuf::from("VERSION"),
+        format!("{first_line}\n").into_bytes(),
+    );
+    expected
+}
+
 fn entries(dir: &Path) -> Vec<String> {
     let mut listed: Vec<String> = std::fs::read_dir(dir)
         .unwrap()
@@ -45,7 +65,7 @@ fn entries(dir: &Path) -> Vec<String> {
 #[test]
 fn installs_the_skill_byte_for_byte_and_again_over_an_earlier_install() {
     let dir = tempfile::tempdir().unwrap();
-    let skills_folder = dir.path().join("project/.claude/skills");
+    let skills_folder = dir.path().join("bundle/skills");
     let skill = skills_folder.join("sci-anim");
 
     let first = sci_anim(&["skill", "install", "--to", skills_folder.to_str().unwrap()]);
@@ -55,12 +75,22 @@ fn installs_the_skill_byte_for_byte_and_again_over_an_earlier_install() {
         first.json,
         json!({ "status": "ok", "command": "skill_install", "installed": [skill], "version": env!("CARGO_PKG_VERSION") })
     );
+    let expected = expected_skill_files();
     assert_eq!(
         files_under(&skill),
-        files_under(Path::new(SKILL)),
-        "the installed skill is the skill folder, file for file"
+        expected,
+        "the installed skill matches skills/sci-anim plus VERSION"
     );
-    assert!(files_under(&skill).contains_key(Path::new("SKILL.md")));
+    let skill_md = std::fs::read_to_string(skill.join("SKILL.md")).unwrap();
+    assert!(
+        skill_md
+            .lines()
+            .take(15)
+            .any(|line| line == "disable-model-invocation: true"),
+        "SKILL.md frontmatter must disable implicit model invocation"
+    );
+    let openai_yaml = std::fs::read_to_string(skill.join("agents/openai.yaml")).unwrap();
+    assert!(openai_yaml.contains("allow_implicit_invocation: false"));
     assert_eq!(
         std::fs::metadata(skill.join("scripts/fields"))
             .unwrap()
@@ -86,7 +116,7 @@ fn installs_the_skill_byte_for_byte_and_again_over_an_earlier_install() {
     assert_eq!(second.json, first.json);
     assert_eq!(
         files_under(&skill),
-        files_under(Path::new(SKILL)),
+        expected,
         "a second install puts back the skill as it was built"
     );
     assert_eq!(entries(&skills_folder), ["sci-anim"]);
@@ -111,10 +141,7 @@ fn installs_into_each_skills_folder_given() {
         run.json["installed"],
         json!([a.join("sci-anim"), b.join("sci-anim")])
     );
-    assert_eq!(
-        files_under(&b.join("sci-anim")),
-        files_under(Path::new(SKILL))
-    );
+    assert_eq!(files_under(&b.join("sci-anim")), expected_skill_files());
 }
 
 #[test]
@@ -151,7 +178,7 @@ fn refuses_a_symlink_and_leaves_its_target_alone() {
 }
 
 #[test]
-fn refuses_a_folder_that_is_not_the_sci_anim_skill() {
+fn refuses_a_folder_or_file_that_is_not_the_sci_anim_skill() {
     let dir = tempfile::tempdir().unwrap();
     let other = dir.path().join("sci-anim");
     std::fs::create_dir(&other).unwrap();
@@ -169,144 +196,33 @@ fn refuses_a_folder_that_is_not_the_sci_anim_skill() {
     );
 }
 
-/// Runs `sci_anim skill install` with no `--to` and HOME at `home`.
-fn install_at_home(home: &Path) -> serde_json::Value {
+#[test]
+fn with_no_to_uses_vid_tool_skill_dir_and_never_touches_home_or_repo() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    let repo = dir.path().join("repo");
+    let bundle = dir.path().join("vid_tool_skill");
+    std::fs::create_dir_all(home.join("dot_dir")).unwrap();
+    std::fs::create_dir_all(repo.join(".git")).unwrap();
+
     let out = Command::new(env!("CARGO_BIN_EXE_sci_anim"))
         .args(["skill", "install"])
-        .env("HOME", home)
+        .current_dir(&repo)
+        .env("HOME", &home)
+        .env("VID_TOOL_SKILL_DIR", &bundle)
         .output()
         .unwrap();
+
     assert_eq!(
         out.status.code(),
         Some(0),
         "{}",
         String::from_utf8_lossy(&out.stdout)
     );
-    serde_json::from_slice(&out.stdout).unwrap()
-}
-
-#[test]
-fn with_no_to_installs_for_each_agent_home_that_exists() {
-    let home = tempfile::tempdir().unwrap();
-    std::fs::create_dir(home.path().join(".claude")).unwrap();
-
-    assert_eq!(
-        install_at_home(home.path())["installed"],
-        json!([home.path().join(".claude/skills/sci-anim")])
-    );
-    assert!(!home.path().join(".agents").exists());
-
-    std::fs::create_dir(home.path().join(".agents")).unwrap();
-    assert_eq!(
-        install_at_home(home.path())["installed"],
-        json!([
-            home.path().join(".claude/skills/sci-anim"),
-            home.path().join(".agents/skills/sci-anim")
-        ])
-    );
-    assert_eq!(
-        files_under(&home.path().join(".agents/skills/sci-anim")),
-        files_under(Path::new(SKILL))
-    );
-}
-
-#[test]
-fn with_no_to_and_no_agent_home_installs_into_agents_skills() {
-    let home = tempfile::tempdir().unwrap();
-
-    assert_eq!(
-        install_at_home(home.path())["installed"],
-        json!([home.path().join(".agents/skills/sci-anim")])
-    );
-    assert_eq!(entries(home.path()), [".agents"]);
-}
-
-/// Runs `sci_anim skill install` with `args` in `dir`, HOME at `home`, and stdin and stdout not
-/// a terminal, so it never asks.
-fn install_in(dir: &Path, home: &Path, args: &[&str]) -> (Option<i32>, serde_json::Value) {
-    let out = Command::new(env!("CARGO_BIN_EXE_sci_anim"))
-        .args(["skill", "install"])
-        .args(args)
-        .current_dir(dir)
-        .env("HOME", home)
-        .stdin(std::process::Stdio::null())
-        .output()
-        .unwrap();
-    (
-        out.status.code(),
-        serde_json::from_slice(&out.stdout).unwrap(),
-    )
-}
-
-#[test]
-fn project_installs_at_the_root_of_the_repository_holding_the_current_directory() {
-    let dir = tempfile::tempdir().unwrap();
-    let (home, repo) = (dir.path().join("home"), dir.path().join("repo"));
-    std::fs::create_dir_all(repo.join(".git")).unwrap();
-    std::fs::create_dir_all(repo.join(".claude")).unwrap();
-    std::fs::create_dir_all(repo.join("src/deep")).unwrap();
-    std::fs::create_dir_all(&home).unwrap();
-    // The report names the real path of the current directory. macOS's temp folder sits under a symlink.
-    let repo = repo.canonicalize().unwrap();
-
-    let (exit, report) = install_in(&repo.join("src/deep"), &home, &["--project"]);
-
-    assert_eq!(exit, Some(0), "{report}");
-    assert_eq!(
-        report["installed"],
-        json!([repo.join(".claude/skills/sci-anim")])
-    );
-    assert_eq!(entries(&home), Vec::<String>::new());
-}
-
-#[test]
-fn with_no_flag_and_no_terminal_installs_at_user_level_inside_a_repository() {
-    let dir = tempfile::tempdir().unwrap();
-    let (home, repo) = (dir.path().join("home"), dir.path().join("repo"));
-    std::fs::create_dir_all(repo.join(".git")).unwrap();
-    std::fs::create_dir_all(home.join(".claude")).unwrap();
-
-    let (exit, report) = install_in(&repo, &home, &[]);
-
-    assert_eq!(exit, Some(0), "{report}");
-    assert_eq!(
-        report["installed"],
-        json!([home.join(".claude/skills/sci-anim")])
-    );
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let installed_skill = bundle.join("skills/sci-anim");
+    assert_eq!(report["installed"], json!([installed_skill]));
+    assert_eq!(files_under(&installed_skill), expected_skill_files());
+    assert_eq!(entries(&home), ["dot_dir"]);
     assert_eq!(entries(&repo), [".git"]);
-}
-
-#[test]
-fn project_outside_a_repository_installs_nothing() {
-    let dir = tempfile::tempdir().unwrap();
-
-    let (exit, report) = install_in(dir.path(), dir.path(), &["--project"]);
-
-    assert_eq!(exit, Some(2), "{report}");
-    assert_eq!(report["errors"][0]["kind"], "usage");
-    assert_eq!(entries(dir.path()), Vec::<String>::new());
-}
-
-#[test]
-fn to_user_and_project_refuse_each_other() {
-    let dir = tempfile::tempdir().unwrap();
-    let to = dir.path().join("skills");
-    let to = to.to_str().unwrap();
-    for pair in [
-        &["--to", to, "--user"][..],
-        &["--to", to, "--project"],
-        &["--user", "--project"],
-    ] {
-        let (exit, report) = install_in(dir.path(), dir.path(), pair);
-        assert_eq!(exit, Some(2), "{pair:?}: {report}");
-        assert_eq!(report["errors"][0]["kind"], "usage", "{pair:?}");
-        assert!(
-            report["errors"][0]["message"]
-                .as_str()
-                .unwrap()
-                .contains("cannot be used with"),
-            "{pair:?}: {report}"
-        );
-    }
-    assert_eq!(entries(dir.path()), Vec::<String>::new());
 }

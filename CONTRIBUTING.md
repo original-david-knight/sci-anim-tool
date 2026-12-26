@@ -40,7 +40,7 @@ It lists each name in your change that uses an avoided word. Rename the name, or
 1. Build with `cargo build --release`.
 2. Run `.claude/skills/verify-sci-anim/scripts/doctor`. It checks that the binary is current and can draw a frame.
 3. Follow the recipe in `.claude/skills/verify-sci-anim/features/` for each feature your change touches.
-4. Put the run folder's path, and what you saw, in the pull request's description.
+4. Put the run folder's name, not its full path, and what you saw, in the pull request's description.
 
 ## Keep the skill and the feature map current
 
