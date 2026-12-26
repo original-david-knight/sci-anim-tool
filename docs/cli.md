@@ -239,20 +239,18 @@ Prints the JSON Schema of a scene file, about 230 KB. Every field has a descript
 ## skill install
 
 ```sh
-sci_anim skill install [--user | --project | --to <SKILLS_FOLDER>...]
+sci_anim skill install [--to <SKILLS_FOLDER>...]
 ```
 
-Writes the sci-anim skill that this binary carries into the `sci-anim` folder of one or more skills folders. The skill teaches an agent to use sci_anim. See [the README](../README.md#install-the-skill-or-your-agent-will-guess) for why your agent needs it.
+Writes the sci-anim skill that this binary carries into the `sci-anim` folder of one or more skills folders, along with a `VERSION` file matching `sci_anim --version`. The skill teaches an agent to use sci_anim. See [the README](../README.md#install-the-skill-or-your-agent-will-guess) for why your agent needs it.
 
 | Flag | Where it installs |
 |---|---|
-| `--user` | User level: `~/.claude/skills` and `~/.agents/skills`, for each of `~/.claude` and `~/.agents` that exists, or `~/.agents/skills` when neither does. |
-| `--project` | Project level: the same folders under the root of the git repository that holds the current directory. |
-| `--to <SKILLS_FOLDER>` | That skills folder, such as `.claude/skills`. Give it once for each folder. |
+| `--to <SKILLS_FOLDER>` | That skills folder, such as `~/.claude/skills` for your user or `.claude/skills` for one project. Give it once for each folder. |
 
-Give at most one of the three. With none, a person at a terminal inside a git repository is asked which level, and the question names the folders each answer writes. If stdin ends with no answer, nothing is installed and the command exits 1. An agent, a script, or a run outside a repository gets user level with no question.
+With no `--to`, `sci_anim skill install` installs into `$VID_TOOL_SKILL_DIR/skills` when `VID_TOOL_SKILL_DIR` is set and non-empty. Otherwise it writes nothing and exits 2 with a `usage` error asking for `--to <SKILLS_FOLDER>` or `VID_TOOL_SKILL_DIR`.
 
-The command replaces a sci-anim skill installed there before, so files you added to that folder are lost. It refuses a link, or a folder that is not a sci-anim skill. The report lists the folders it wrote in `installed`, with the skill's `version`.
+The command stages files into a temporary directory first, then replaces a sci-anim skill installed there before, so files you added to that folder are lost. It refuses a link, or a folder that is not a sci-anim skill. The report lists the folders it wrote in `installed`, with the skill's `version`.
 
 Run it again after you upgrade sci_anim, so the skill matches the binary.
 

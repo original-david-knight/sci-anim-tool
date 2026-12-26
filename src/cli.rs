@@ -21,6 +21,13 @@ use crate::{
     FrameSequenceRenderError, InspectedObject, RenderError, RenderUpdate, RenderUpdateKind,
 };
 
+pub(crate) const VERSION_LINE: &str = concat!(
+    "sci_anim ",
+    env!("CARGO_PKG_VERSION"),
+    " ",
+    env!("SCI_ANIM_REVISION")
+);
+
 #[derive(Parser)]
 #[command(name = "sci_anim", version = concat!(env!("CARGO_PKG_VERSION"), " ", env!("SCI_ANIM_REVISION")), about = "Turns a scene file into an animation of math or science.")]
 struct Cli {
@@ -116,28 +123,14 @@ pub(crate) struct GpuFlag {
 
 #[derive(Subcommand)]
 enum SkillCommand {
-    /// Writes the sci-anim skill into the `sci-anim` folder of each skills folder at user level,
-    /// at project level, or given with --to, making the skills folder if needed. User level is
-    /// ~/.claude/skills and ~/.agents/skills, for each of ~/.claude and ~/.agents that exists, or
-    /// ~/.agents/skills when neither does. Project level is the same folders under the root of
-    /// the git repository holding the current directory. With no flag, inside a repository,
-    /// with stdin and stderr a terminal, it asks which level and names the folders each answer
-    /// writes; it installs nothing and exits 1 if stdin ends first. Otherwise, with no flag,
-    /// it installs at user level. It replaces an earlier sci-anim skill there, so files you
-    /// added to that folder are lost. It refuses a link, or a folder that is not a sci-anim
-    /// skill.
+    /// Writes the sci-anim skill into `<SKILLS_FOLDER>/sci-anim`, making the skills folder if
+    /// needed. With no `--to`, targets `$VID_TOOL_SKILL_DIR/skills` when `VID_TOOL_SKILL_DIR` is
+    /// set and non-empty, and otherwise exits 2 with a usage error. It replaces an earlier
+    /// sci-anim skill there and refuses a link or a folder that is not a sci-anim skill.
     Install {
-        /// A skills folder to install into, such as .claude/skills for one project. Give it once
-        /// per skills folder.
-        #[arg(long = "to", value_name = "SKILLS_FOLDER", conflicts_with_all = ["user", "project"])]
+        /// A skills folder to install into, such as ~/.claude/skills. Give it once per skills folder.
+        #[arg(long = "to", value_name = "SKILLS_FOLDER")]
         skills_folders: Vec<PathBuf>,
-        /// Installs at user level, without asking.
-        #[arg(long, conflicts_with = "project")]
-        user: bool,
-        /// Installs at project level, into the root of the git repository holding the current
-        /// directory, without asking.
-        #[arg(long)]
-        project: bool,
     },
 }
 
@@ -259,23 +252,14 @@ pub(crate) enum ToolError {
     Usage {
         message: String,
     },
-    /// `skill install` asked which level to install at, and stdin ended before an answer.
-    Unanswered {
-        message: String,
-    },
 }
 
 impl Report {
-    /// 0 when ok, 1 when the scene file is at fault or a question went unanswered, 2 when
-    /// anything else is at fault.
+    /// 0 when ok, 1 when the scene file is at fault, 2 when anything else is at fault.
     fn exit_code(&self) -> ExitCode {
         match self {
             Report::Ok(_) => ExitCode::SUCCESS,
-            Report::Error { errors }
-                if errors
-                    .iter()
-                    .any(|e| matches!(e, ToolError::Scene(_) | ToolError::Unanswered { .. })) =>
-            {
+            Report::Error { errors } if errors.iter().any(|e| matches!(e, ToolError::Scene(_))) => {
                 ExitCode::from(1)
             }
             Report::Error { .. } => ExitCode::from(2),
@@ -352,13 +336,8 @@ pub fn run() -> ExitCode {
             gpu.gpu,
         ),
         Command::Skill {
-            command:
-                SkillCommand::Install {
-                    skills_folders,
-                    user,
-                    project,
-                },
-        } => skill_install(skills_folders, user, project),
+            command: SkillCommand::Install { skills_folders },
+        } => skill_install(skills_folders),
     };
     report(outcome)
 }
@@ -506,26 +485,8 @@ fn frames(
     })
 }
 
-fn skill_install(
-    given: Vec<PathBuf>,
-    user: bool,
-    project: bool,
-) -> Result<Outcome, Vec<ToolError>> {
-    use crate::skill::{Level, choose, repository_holding, resolve};
-    use std::io::IsTerminal;
-    let level = match (user, project) {
-        (true, _) => Some(Level::User),
-        (_, true) => Some(Level::Project),
-        _ => None,
-    };
-    let repository = std::env::current_dir()
-        .ok()
-        .and_then(|dir| repository_holding(&dir));
-    let terminal = std::io::stdin().is_terminal() && std::io::stderr().is_terminal();
-    let chosen = choose(given, level, repository, terminal).map_err(|e| vec![e])?;
-    // The question goes to stderr, so stdout stays one JSON report.
-    let skills_folders =
-        resolve(chosen, std::io::stdin().lock(), std::io::stderr().lock()).map_err(|e| vec![e])?;
+fn skill_install(given: Vec<PathBuf>) -> Result<Outcome, Vec<ToolError>> {
+    let skills_folders = crate::skill::default_or_given(given).map_err(|e| vec![e])?;
     let installed = crate::skill::install(&skills_folders)?;
     Ok(Outcome::SkillInstall {
         installed,

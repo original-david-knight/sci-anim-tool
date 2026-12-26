@@ -103,7 +103,7 @@ target/release/sci_anim render s.json -o "$RUN/v.mp4" --updates > "$RUN/render.s
 echo $! >> "$RUN/pids"
 ```
 
-Never `pkill sci_anim` or `killall ffmpeg`: another agent may be rendering. Cleanup never removes `$RUN` itself. After cleanup, give the run folder's path in your report; it is where the proof lives.
+Never `pkill sci_anim` or `killall ffmpeg`: another agent may be rendering. Cleanup never removes `$RUN` itself. After cleanup, give the run folder's path in your report, but only its name in a commit message or pull request; it is where the proof lives.
 
 Run cleanup after a failed attempt too, then make a new run folder for the retry.
 
