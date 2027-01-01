@@ -26,7 +26,7 @@ sci_anim inspect m.json -t 0 | jq -c '.objects.caffeine | (.atoms[] | [.number, 
 
 Find the atoms of a group by their elements and bonds: a carbonyl is a C double-bonded to an O.
 
-Each atom also has `pixels`, its center on the frame, and from sci_anim 0.11.0 each shown atom has `ball_radius`, the radius in pixels of the disc its ball shows, at the molecule's scale and the camera. A text covers an atom when that disc reaches the text's box, even with the center outside it. To keep a text clear of a molecule, keep every ball's center at least its `ball_radius` from the text's `bounding_box.pixels`:
+Each atom also has `pixels`, its center on the frame, and each shown atom has `ball_radius`, the radius in pixels of the disc its ball shows, at the molecule's scale and the camera. A text covers an atom when that disc reaches the text's box, even with the center outside it. To keep a text clear of a molecule, keep every ball's center at least its `ball_radius` from the text's `bounding_box.pixels`:
 
 ```sh
 sci_anim inspect s.json -t 4 | jq -c '.objects.ethylene.atoms[] | select(.hidden | not) | [.number, .pixels, .ball_radius]'
@@ -110,7 +110,7 @@ Say on screen that a real reaction does not pull every atom apart: the loose ato
 
 ## Mirror images
 
-A molecule with `"mirror": "x"` draws its structure file's mirror image: every atom reflected through the plane across its centroid at right angles to x, before its `rotation`. Atom numbers, groups, highlights, captions and `inspect` work as on any molecule, so write the groups of a mirror image with the file's atom numbers. `mirror` needs sci_anim 0.25.0 or later. Do not mirror a molecule with a negative `scale`: a reaction refuses a molecule whose scale differs by axis.
+A molecule with `"mirror": "x"` draws its structure file's mirror image: every atom reflected through the plane across its centroid at right angles to x, before its `rotation`. Atom numbers, groups, highlights, captions and `inspect` work as on any molecule, so write the groups of a mirror image with the file's atom numbers. Do not mirror a molecule with a negative `scale`: a reaction refuses a molecule whose scale differs by axis.
 
 A molecule with a stereocenter, an atom bonded to four different groups, cannot be turned to lie on its mirror image. `../examples/mirror_images.json` shows that with alanine, `../examples/structures/alanine.sdf`, which is L-alanine with its stereocenter at atom 4. PubChem's CID 5950 is L-alanine and CID 71080 is D-alanine. Fetch the one the lesson names and draw the other with `mirror`.
 
@@ -240,11 +240,11 @@ sci_anim inspect s.json -t 0 | jq -c '.reactions[] | [.bonds[] | select(.fate.ty
 
 ### Thermoplastics and thermosets
 
-A thermoplastic's chains only tangle, so heat lets them slide past each other. A thermoset's chains are joined by cross-links, so they cannot. Draw the chains as tubes, not molecules: a few hundred atoms per chain is too many to read. Wiggle each chain with a shape law, and draw each cross-link as a `line` whose ends sit on the two tubes at a `u`, with sci_anim 0.13.0 or later. `../examples/cross_links.json` joins two wiggling chains with five cross-links that stay on their two atoms as the chains move and turn. `physics.md` covers ends on a curve. For the thermoplastic, draw the same chains with no cross-links and pull them apart with a `move`.
+A thermoplastic's chains only tangle, so heat lets them slide past each other. A thermoset's chains are joined by cross-links, so they cannot. Draw the chains as tubes, not molecules: a few hundred atoms per chain is too many to read. Wiggle each chain with a shape law, and draw each cross-link as a `line` whose ends sit on the two tubes at a `u`. `../examples/cross_links.json` joins two wiggling chains with five cross-links that stay on their two atoms as the chains move and turn. `physics.md` covers ends on a curve. For the thermoplastic, draw the same chains with no cross-links and pull them apart with a `move`.
 
 ## Hydrogen bonds and nucleobase pairs
 
-A hydrogen bond is not one of a molecule's bonds, so draw it as a dashed `line` whose two ends sit on atoms, with sci_anim 0.14.0 or later: `{ "object": "at_pair", "atom": 13 }` is atom 13 of that molecule, numbered as an atom map numbers atoms. The line stays on its two atoms as the molecule moves, turns and scales:
+A hydrogen bond is not one of a molecule's bonds, so draw it as a dashed `line` whose two ends sit on atoms: `{ "object": "at_pair", "atom": 13 }` is atom 13 of that molecule, numbered as an atom map numbers atoms. The line stays on its two atoms as the molecule moves, turns and scales:
 
 ```json
 "at_bond_1": { "type": "line", "from": { "object": "at_pair", "atom": 13 }, "to": { "object": "at_pair", "atom": 21 },
@@ -259,7 +259,7 @@ A hydrogen bond is not one of a molecule's bonds, so draw it as a dashed `line` 
 
 ## Proteins and DNA from PDB files
 
-PubChem has no 3D model of a protein or of DNA. The Protein Data Bank has the structures experiments found, as PDB files, which sci_anim 0.17.0 or later reads. Fetch one by its four-character PDB id:
+PubChem has no 3D model of a protein or of DNA. The Protein Data Bank has the structures experiments found, as PDB files. Fetch one by its four-character PDB id:
 
 ```sh
 curl -fo 1ubq.pdb https://files.rcsb.org/download/1UBQ.pdb
@@ -269,7 +269,7 @@ curl -fo 1ubq.pdb https://files.rcsb.org/download/1UBQ.pdb
 - sci_anim reads the first model, leaves out the waters, and keeps the first alternate location of an atom the experiment found in two places. It bonds the atoms of the `CONECT` records, and in amino acids and nucleotides the atoms whose distances show a bond, within a residue and to the next residue of the chain. Every bond draws single. A PDB file from an X-ray structure has no hydrogens, and the molecule draws without them.
 - An atom's number is the serial number the file gives it, which skips some numbers: a `TER` record between chains takes one, and the waters are left out. Atom maps and ends on atoms use these numbers.
 - `../examples/dna_double_helix.json` turns the Dickerson dodecamer, `1bna.pdb`, with one nucleobase pair lit, and `../examples/ubiquitin.json` turns ubiquitin, `1ubq.pdb`, with its α-helix lit. Both files are in `../examples/structures/`.
-- A protein of hundreds of atoms reads better as a cartoon ("Draw a protein as a cartoon" below), or as its chain alone: a `tube` whose `curve` is the atom trace through its alpha carbons, `{ "trace": { "file": "structures/1ubq.pdb", "atom_name": "CA" } }`, with sci_anim 0.19.0 or later. A tube with the molecule's `position`, `rotation` and `scale` runs through its alpha carbons, so the two can stand side by side or one over the other. A straight chain morphs into the trace to fold: `../examples/ubiquitin_fold.go` folds 76 curve points into ubiquitin. `solids.md` covers both.
+- A protein of hundreds of atoms reads better as a cartoon ("Draw a protein as a cartoon" below), or as its chain alone: a `tube` whose `curve` is the atom trace through its alpha carbons, `{ "trace": { "file": "structures/1ubq.pdb", "atom_name": "CA" } }`. A tube with the molecule's `position`, `rotation` and `scale` runs through its alpha carbons, so the two can stand side by side or one over the other. A straight chain morphs into the trace to fold: `../examples/ubiquitin_fold.go` folds 76 curve points into ubiquitin. `solids.md` covers both.
 
 ### Find the residues
 
@@ -280,7 +280,7 @@ sci_anim inspect m.json -t 0 | jq -c '.objects.dna.chains[] | .chain as $c | .re
 sci_anim inspect m.json -t 0 | jq -c '.objects.dna.chains[0].residues[3].atoms'
 ```
 
-The second prints `{"P":58,"OP1":59,...,"N1":75,...}`, so an end on that guanine's N1 is `{ "object": "dna", "atom": 75 }`. The file says where its helices and strands lie, by chain and residue number: `grep -E '^(HELIX|SHEET)' 1ubq.pdb` prints `HELIX 1 H1 ILE A 23 GLU A 34`, the helix from residue 23 to residue 34 of chain A, and from sci_anim 0.22.0 `inspect` lists them as `secondary_structure`. A DNA duplex's two chains pair end to end: in the dodecamer, residue k of chain A pairs with residue 25 − k of chain B.
+The second prints `{"P":58,"OP1":59,...,"N1":75,...}`, so an end on that guanine's N1 is `{ "object": "dna", "atom": 75 }`. The file says where its helices and strands lie, by chain and residue number: `grep -E '^(HELIX|SHEET)' 1ubq.pdb` prints `HELIX 1 H1 ILE A 23 GLU A 34`, the helix from residue 23 to residue 34 of chain A, and `inspect` lists them as `secondary_structure`. A DNA duplex's two chains pair end to end: in the dodecamer, residue k of chain A pairs with residue 25 − k of chain B.
 
 ### Light residues
 
@@ -301,7 +301,7 @@ Write an atom group by its residues instead of its atom numbers, as a list of re
 
 ### Draw a protein as a cartoon
 
-A protein of hundreds of atoms reads best as a textbook draws it: `"representation": "cartoon"`, with sci_anim 0.22.0 or later. Each chain's backbone is one tube through its alpha carbons, a thin gray circle along coil, a flat red ribbon along each helix, its flat side facing out from the helix's axis, and a flat blue arrow along each β-strand, lying in its β-sheet's plane and pointing to the strand's end. DNA and RNA draw as a tube through their phosphorus atoms.
+A protein of hundreds of atoms reads best as a textbook draws it: `"representation": "cartoon"`. Each chain's backbone is one tube through its alpha carbons, a thin gray circle along coil, a flat red ribbon along each helix, its flat side facing out from the helix's axis, and a flat blue arrow along each β-strand, lying in its β-sheet's plane and pointing to the strand's end. DNA and RNA draw as a tube through their phosphorus atoms.
 
 ```json
 "protein": { "type": "molecule", "file": "structures/1ubq.pdb", "representation": "cartoon", "scale": [0.16, 0.16, 0.16],
@@ -311,7 +311,7 @@ A protein of hundreds of atoms reads best as a textbook draws it: `"representati
 - The helices and β-strands come from the file's `HELIX` and `SHEET` records. A file with none draws as coil, with no error. `inspect` lists them, each with its residue range: `jq -c '.objects.protein.secondary_structure[]'` prints `{"kind":"helix","id":"H1","class":1,"chain":"A","from":23,"to":34}` for ubiquitin's α-helix and `{"kind":"strand","sheet":"BET","strand":1,"chain":"A","from":10,"to":17}` for one of the five β-strands of its β-sheet. A helix of `class` 1 is an α-helix, and of class 5 a 3₁₀ helix.
 - Light a helix or a β-sheet with a group of its residue ranges, copied from `secondary_structure`: a highlight lights the tube along each residue whose `CA` the group holds. A group with no `CA` is `group_hidden`.
 - No atom draws as a ball, so `inspect` reports every atom as hidden, `hydrogens` does nothing, and a caption attached to a group sits at the middle of the group's atoms.
-- From sci_anim 0.23.1 `check-layout` judges a text over a cartoon by the cartoon's box, as it judges a text beside a circle, and names it as `"label" and "protein" overlap`. The box holds the gaps between the ribbons too, so keep a heading or a sentence clear of the whole protein.
+- `check-layout` judges a text over a cartoon by the cartoon's box, as it judges a text beside a circle, and names it as `"label" and "protein" overlap`. The box holds the gaps between the ribbons too, so keep a heading or a sentence clear of the whole protein.
 - A molecule read from an SDF file cannot be a cartoon: `invalid` at its `representation`. Nor can a reactant or a product of a reaction.
 - `../examples/ubiquitin_cartoon.json` turns ubiquitin as a cartoon, with its α-helix and then its β-sheet lit.
 
@@ -323,7 +323,7 @@ A protein of hundreds of atoms reads best as a textbook draws it: `"representati
 
 ### Space-filling
 
-A molecule of thousands of atoms reads as a tangle in balls and sticks. `"representation": "space-filling"`, from sci_anim 0.21.0, draws each shown atom as a ball at its element's van der Waals radius (carbon 1.7 Å, nitrogen 1.55, oxygen 1.52, phosphorus 1.8, hydrogen 1.2) and no sticks, so the molecule shows the space it fills: the grooves of DNA, the surface of a protein.
+A molecule of thousands of atoms reads as a tangle in balls and sticks. `"representation": "space-filling"` draws each shown atom as a ball at its element's van der Waals radius (carbon 1.7 Å, nitrogen 1.55, oxygen 1.52, phosphorus 1.8, hydrogen 1.2) and no sticks, so the molecule shows the space it fills: the grooves of DNA, the surface of a protein.
 
 ```json
 "dna": { "type": "molecule", "file": "structures/1kx5_dna.pdb", "representation": "space-filling", "scale": [0.05, 0.05, 0.05],
@@ -339,7 +339,7 @@ A molecule of thousands of atoms reads as a tangle in balls and sticks. `"repres
 
 ## Skeletal formulas
 
-A `skeletal-formula` draws a molecule flat, as a textbook draws it on the page: carbons as corners with no letter, every other atom as its atom symbol (`OH`, `HO`, `NH₂`, `O⁻`), hydrogens on carbon left out, double bonds as two strokes and triple bonds as three, and stereo bonds as wedges and hashes. Use it for the page view a chemist reads: which way a group points at a stereocenter, a molecule beside its mirror image, a functional group named on a formula. Use a `molecule` for the shape in space. Needs sci_anim 0.25.0 or later.
+A `skeletal-formula` draws a molecule flat, as a textbook draws it on the page: carbons as corners with no letter, every other atom as its atom symbol (`OH`, `HO`, `NH₂`, `O⁻`), hydrogens on carbon left out, double bonds as two strokes and triple bonds as three, and stereo bonds as wedges and hashes. Use it for the page view a chemist reads: which way a group points at a stereocenter, a molecule beside its mirror image, a functional group named on a formula. Use a `molecule` for the shape in space.
 
 It reads PubChem's 2D record, not the 3D one. Fetch it by CID with `record_type=2d`:
 

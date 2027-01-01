@@ -1,6 +1,6 @@
 # Circuits: schematics whose currents sci_anim computes
 
-Read `instructional-videos.md`, `motion.md` and `physics.md` first. From sci_anim 0.27.0 a circuit is computed, not drawn by hand: you lay its components on a grid, and a `simulate` solves it by modified nodal analysis, so every current, voltage and power comes from the components' values. Dots of current move by the computed current, bulbs glow by the power they draw, switches open and close at scene times, and capacitors charge through their resistors. `../examples/series_resistors.json`, `parallel_resistors.json`, `switch_bulb.json`, `voltage_divider.json`, `rc_charging.json` and `mixed_network.json` are whole lessons.
+Read `instructional-videos.md`, `motion.md` and `physics.md` first. A circuit is computed, not drawn by hand: you lay its components on a grid, and a `simulate` solves it by modified nodal analysis, so every current, voltage and power comes from the components' values. Dots of current move by the computed current, bulbs glow by the power they draw, switches open and close at scene times, and capacitors charge through their resistors. `../examples/series_resistors.json`, `parallel_resistors.json`, `switch_bulb.json`, `voltage_divider.json`, `rc_charging.json` and `mixed_network.json` are whole lessons.
 
 ## Lay out the schematic
 

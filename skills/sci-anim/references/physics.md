@@ -82,12 +82,12 @@ A line's or an arrow's `from` or `to` may sit on an object: `{ "object": "block"
 - An arrow that shows a changing vector, such as a ball's velocity, has its `from` on the body and its `to` on a small `dot` that a follow moves by its own law: the body's law plus the vector, scaled to world units. The dot must show, since an end on a hidden object hides the arrow, so give it the arrow's color and a radius about the stroke's width.
 - A shape placed by its ends has no `position`, `rotation` or `scale` (`placed_by_ends`), and is not moved, followed, mapped, morphed or carried along. Fade, create and recolor it as any line.
 - It is hidden while the object either end sits on is at opacity 0, or waiting for its `create`. A caption attached to the block is not: fade the captions with the block.
-- An end with an `offset` sits on an object placed by its own transform, or on a data point: not on a plot, an attached object or another shape placed by its ends (`invalid`). A plot takes an end on its curve instead, below. A molecule takes an end on an atom too, `{ "object": "water", "atom": 2 }`, from sci_anim 0.14.0, which goes with the molecule as it turns (`chemistry.md`).
+- An end with an `offset` sits on an object placed by its own transform, or on a data point: not on a plot, an attached object or another shape placed by its ends (`invalid`). A plot takes an end on its curve instead, below. A molecule takes an end on an atom too, `{ "object": "water", "atom": 2 }`, which goes with the molecule as it turns (`chemistry.md`).
 - `inspect` reports each end's world point under `ends`, as `from` and `to`, with the pixels they land on.
 
 ## Ends on a curve: cross-links and a point of a wave
 
-From sci_anim 0.13.0 an end may sit on a curve. `{ "object": "chain", "u": 1.6 }` is the point of a tube's space curve at that `u`, and `{ "object": "wave", "x": 1 }` is the first point of a plot's curve at that `x` of its axes. The end keeps to its `u` or `x` while the tube or the axes move, turn and scale, and while a `follow` with `sets: shape` runs the curve's shape law, so a cross-link stays on the two chains it joins however they wiggle:
+An end may sit on a curve. `{ "object": "chain", "u": 1.6 }` is the point of a tube's space curve at that `u`, and `{ "object": "wave", "x": 1 }` is the first point of a plot's curve at that `x` of its axes. The end keeps to its `u` or `x` while the tube or the axes move, turn and scale, and while a `follow` with `sets: shape` runs the curve's shape law, so a cross-link stays on the two chains it joins however they wiggle:
 
 ```json
 "cross_link_1": { "type": "line", "from": { "object": "chain_a", "u": -4 }, "to": { "object": "chain_b", "u": -4.3 } }
@@ -177,7 +177,7 @@ When a lesson knows how fast things change but no formula for where they are, wr
 
 ## Bodies that collide: simulations of bodies
 
-From sci_anim 0.26.0 a `simulate` may move objects as rigid bodies instead of integrating variables. Name each object in `bodies`, with its `mass` in kilograms, and the simulation moves it under `gravity`, colliding with the bodies it touches. Nothing about the motion is written by hand: the carts bounce apart, the block slides, the ball lands where the physics puts it.
+A `simulate` may move objects as rigid bodies instead of integrating variables. Name each object in `bodies`, with its `mass` in kilograms, and the simulation moves it under `gravity`, colliding with the bodies it touches. Nothing about the motion is written by hand: the carts bounce apart, the block slides, the ball lands where the physics puts it.
 
 ```json
 { "type": "simulate", "gravity": 0,
