@@ -9,7 +9,7 @@
 - `gpu-choice` draws on the integrated GPU with `--gpu integrated`, in `frame`, `frames`, `render` and `check-layout`.
 - `gpu-missing` is a `gpu` error for a kind the machine has none of, listing the GPUs it has, and writes nothing.
 - `gpu-usage` is a `usage` error for a word that is no GPU kind.
-- `gpu-one` draws on a machine with one GPU, such as CI's lavapipe, as before, and names it.
+- `gpu-one` draws on a machine with one GPU, such as one with only lavapipe, as before, and names it.
 
 ## How to get to it (user POV)
 
@@ -27,7 +27,7 @@ Preconditions:
 - **Choice in each command.** Run `frame ... --gpu integrated` as `gpu-choice-frame`, `frames examples/timeline.json -o "$RUN/integrated-frames" --gpu integrated` as `gpu-choice-frames`, and `check-layout examples/timeline.json --out "$RUN/check" --gpu integrated` as `gpu-choice-check-layout`. The first two have `.gpu.kind` `integrated`; check-layout exits 0 or 1 and writes `contact-sheet-1.png`. View `default.png` and the integrated frame: both show the same frame.
 - **Missing kind.** Run `frame examples/timeline.json -t 1 -o "$RUN/work/none.png" --gpu virtual` as `gpu-missing`. Exit 2, `.errors[0].kind` `gpu`, the message starts `--gpu virtual names no GPU of this machine, which has` and lists each GPU with its kind and backend, and `$RUN/work/none.png` does not exist.
 - **Not a kind.** Run with `--gpu nvidia` as `gpu-usage`. Exit 2, `.errors[0].kind` `usage`, and the message lists the possible values.
-- **One GPU.** On a machine with one GPU, `cargo test --release --test gpu` passes, and a `frame` with no `--gpu` names that GPU. CI runs it on lavapipe, whose `.gpu.kind` is `cpu`.
+- **One GPU.** On a machine with one GPU, `cargo test --release --test gpu` passes, and a `frame` with no `--gpu` names that GPU. On lavapipe its `.gpu.kind` is `cpu`.
 - **Proof.** The reports, the nvidia-smi samples, the two frames and the contact sheet in `$RUN`.
 
 ## Gotchas
