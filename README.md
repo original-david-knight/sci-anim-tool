@@ -49,7 +49,7 @@ The skill holds:
     - `ffmpeg` on `PATH`, for `render` and for the contact sheets of `check-layout`.
     - `jq` on `PATH`, for the skill's `scripts/fields`.
 
-    sci_anim is developed and used on Linux. macOS is not fully tested. CI builds sci_anim and runs its tests on an Apple Silicon virtual machine, but it has not been used on a real Mac, and Intel Macs are untested. On a Mac, install Rust with rustup, then run `brew install ffmpeg jq`. If something breaks, please open an issue.
+    sci_anim is developed and used on Linux. macOS is not fully tested. Its tests passed on an Apple Silicon virtual machine up to version 0.30.0. Changes after that are not tested on macOS, it has not been used on a real Mac, and Intel Macs are untested. On a Mac, install Rust with rustup, then run `brew install ffmpeg jq`. If something breaks, please open an issue.
 
 2. Install sci_anim:
 

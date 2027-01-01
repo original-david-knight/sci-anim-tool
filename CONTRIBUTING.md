@@ -6,7 +6,7 @@ If an agent makes the change, point it at `AGENTS.md`. It holds the same rules a
 
 ## Build and test
 
-You need the tools from the README's install section, Go on `PATH` to run the tests and the scripts in `scripts/`, and `jq` on `PATH` for the scripts below. The tests run the skill's scene generators, which are Go programs, and each script in `scripts/` builds and runs the Go file beside it. CI uses Go 1.27.3. The project has no Python, and a script or scene generator you add is written in Go.
+You need the tools from the README's install section, Go on `PATH` to run the tests and the scripts in `scripts/`, and `jq` on `PATH` for the scripts below. The tests run the skill's scene generators, which are Go programs, and each script in `scripts/` builds and runs the Go file beside it. The project has no Python, and a script or scene generator you add is written in Go.
 
 ```sh
 cargo build --release --locked
@@ -15,9 +15,9 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-CI runs all four. The code uses rustfmt's default layout, so run `cargo fmt` before you commit.
+Run all four before you open a pull request. The repository has no CI, so nothing runs them for you. The code uses rustfmt's default layout, so run `cargo fmt` before you commit.
 
-Many tests draw frames, so they need a GPU: one with a Vulkan driver on Linux, or the Mac's own GPU through Metal on macOS. On Linux, Mesa's lavapipe software driver also works, and CI uses it. CI also runs every test on macOS with Apple Silicon. Under lavapipe, `png_write_failure_cleans_owned_files_and_never_reports_finished` fails because lavapipe cannot create a device under `ulimit -f 0`, so CI skips that one test.
+Many tests draw frames, so they need a GPU: one with a Vulkan driver on Linux, or the Mac's own GPU through Metal on macOS. On Linux, Mesa's lavapipe software driver also works. Under lavapipe, `png_write_failure_cleans_owned_files_and_never_reports_finished` fails because lavapipe cannot create a device under `ulimit -f 0`. Skip that one test there, with `-- --skip` and its name.
 
 ## Use the glossary's words
 
