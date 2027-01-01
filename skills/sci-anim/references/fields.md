@@ -1,6 +1,6 @@
 # Fields: electric and magnetic fields drawn from their sources
 
-Read `instructional-videos.md`, `motion.md` and `math.md` first. From sci_anim 0.29.0 a field is computed, not drawn by hand: you place the charges, wires, loops and magnets as ordinary objects, and a `vector-field` that names them as its field sources works out the field and draws it as field lines or as arrows at every scene time. Move a charge or turn a magnet with any animation, and the lines bend and the arrows swing on their own. `../examples/electric_dipole.json`, `bar_magnet.json`, `wire_arrows.json` and `faraday_magnet_loop.json` are whole lessons.
+Read `instructional-videos.md`, `motion.md` and `math.md` first. A field is computed, not drawn by hand: you place the charges, wires, loops and magnets as ordinary objects, and a `vector-field` that names them as its field sources works out the field and draws it as field lines or as arrows at every scene time. Move a charge or turn a magnet with any animation, and the lines bend and the arrows swing on their own. `../examples/electric_dipole.json`, `bar_magnet.json`, `wire_arrows.json` and `faraday_magnet_loop.json` are whole lessons.
 
 ## The parts of a field
 

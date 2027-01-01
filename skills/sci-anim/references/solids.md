@@ -42,7 +42,7 @@ A `tube` carries a circle of `radius` along a space curve, square to the curve, 
 
 ### A curve through points
 
-A curve no formula gives, such as a random coil, a tangled polymer chain or a backbone from real coordinates, is written as the curve points it passes through, with sci_anim 0.12.0 or later. Write them with a scene generator, never by hand: `../examples/polymer_coil.go` walks a seeded random chain of 300 curve points that never comes back near itself and draws it as a tube with an arrowhead riding it.
+A curve no formula gives, such as a random coil, a tangled polymer chain or a backbone from real coordinates, is written as the curve points it passes through. Write them with a scene generator, never by hand: `../examples/polymer_coil.go` walks a seeded random chain of 300 curve points that never comes back near itself and draws it as a tube with an arrowhead riding it.
 
 ```json
 "chain": { "type": "tube", "radius": 0.06,
@@ -59,7 +59,7 @@ A curve no formula gives, such as a random coil, a tangled polymer chain or a ba
 
 ### A curve through the atoms of a PDB file
 
-An atom trace reads its curve points from a PDB file, one atom of each amino acid or nucleotide by its atom name, with sci_anim 0.19.0 or later. A protein's chain is the trace through its alpha carbons, `CA`, and a chain of DNA the trace through its phosphorus atoms, `P`:
+An atom trace reads its curve points from a PDB file, one atom of each amino acid or nucleotide by its atom name. A protein's chain is the trace through its alpha carbons, `CA`, and a chain of DNA the trace through its phosphorus atoms, `P`:
 
 ```json
 "fold": { "type": "tube", "radius": 1.2, "scale": [0.1, 0.1, 0.1],
@@ -74,7 +74,7 @@ An atom trace reads its curve points from a PDB file, one atom of each amino aci
 
 ### Fold a chain: morph one tube into another
 
-A tube whose curve is `points` or a `trace` morphs into another such tube through as many curve points, with sci_anim 0.19.0 or later. Curve point k moves in a straight line to the target's curve point k, and the curve is made again through the moving points at every frame, so it stays smooth. Its radius, color and place move to the target's too. `../examples/ubiquitin_fold.go` writes `ubiquitin_fold.json`, which folds a zig-zag of 76 curve points into ubiquitin's atom trace while the camera pulls in, then shows the molecule beside it with its α-helix lit:
+A tube whose curve is `points` or a `trace` morphs into another such tube through as many curve points. Curve point k moves in a straight line to the target's curve point k, and the curve is made again through the moving points at every frame, so it stays smooth. Its radius, color and place move to the target's too. `../examples/ubiquitin_fold.go` writes `ubiquitin_fold.json`, which folds a zig-zag of 76 curve points into ubiquitin's atom trace while the camera pulls in, then shows the molecule beside it with its α-helix lit:
 
 ```json
 { "type": "morph", "object": "chain", "into": "fold" }

@@ -1,6 +1,6 @@
 # Optics: lenses, mirrors, refraction and ray diagrams
 
-Read `instructional-videos.md`, `motion.md` and `math.md` first. From sci_anim 0.26.0 a ray diagram is computed, not drawn: you place a `lens`, a `mirror` or a piece of glass, an object's arrow, and `ray` and `image` objects that name them, and sci_anim traces every ray and finds every image at every scene time. Move the object or the lens, and the rays swing and the image grows, shrinks, flips and turns virtual on its own. `../examples/converging_lens.json`, `diverging_lens.json`, `concave_mirror.json`, `refraction.json` and `telescope.json` are whole lessons.
+Read `instructional-videos.md`, `motion.md` and `math.md` first. A ray diagram is computed, not drawn: you place a `lens`, a `mirror` or a piece of glass, an object's arrow, and `ray` and `image` objects that name them, and sci_anim traces every ray and finds every image at every scene time. Move the object or the lens, and the rays swing and the image grows, shrinks, flips and turns virtual on its own. `../examples/converging_lens.json`, `diverging_lens.json`, `concave_mirror.json`, `refraction.json` and `telescope.json` are whole lessons.
 
 ## The parts of a ray diagram
 

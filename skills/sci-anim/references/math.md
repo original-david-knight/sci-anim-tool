@@ -7,7 +7,7 @@ Read `instructional-videos.md` first. `../examples/derivative.json` is a complet
 - A `text` object is plain characters. A `math` object is LaTeX math in `tex`. Use `math` for anything with a symbol, an exponent or a fraction, and `\text{...}` for words inside it.
 - JSON doubles every backslash: `"tex": "\\frac{a}{b}"`.
 - Plain text draws `–`, `→`, `×`, `·`, `≈`, `°`, `²`, `₂`, Greek and Cyrillic, so "CO₂ has two C=O bonds" can be a `text`. `validate` reports a character the fonts lack.
-- `"font": "mono"` (sci_anim 0.28.0 or later) sets a text in JetBrains Mono: every character, a space too, is 0.6 × `size` wide, so a column of code or of `ls -l` output lines up and a line of n characters is 0.6 × `size` × n wide. It draws `!=` and `->` as their two signs, and covers the box drawing characters `tree` prints (`├──`, `│`) and `✓`, `✗`, `❯`, `●`. It takes no glyph from another font, so `validate` reports any character it lacks.
+- `"font": "mono"` sets a text in JetBrains Mono: every character, a space too, is 0.6 × `size` wide, so a column of code or of `ls -l` output lines up and a line of n characters is 0.6 × `size` × n wide. It draws `!=` and `->` as their two signs, and covers the box drawing characters `tree` prints (`├──`, `│`) and `✓`, `✗`, `❯`, `●`. It takes no glyph from another font, so `validate` reports any character it lacks.
 - `\frac`, `\sqrt`, `\sum`, `\int`, `\vec`, `\hat`, `\mathbb`, `\text`, `\mathrm`, `pmatrix`, `cases` and `aligned` all work. `validate` reports any command that does not, at its `tex`.
 - To color one term, wrap it in `\textcolor`: `"tex": "y = \\textcolor{#58c4dd}{x}^2"`. `{\color{#58c4dd} x + y}` colors the rest of its group. Every other glyph takes the object's `color`.
 - A color in `tex` is `#rrggbb` or a LaTeX name such as `red` or `blue`. Use the hex colors of `instructional-videos.md`, so x in the equation matches x on the plot. `validate` reports any other color, such as `[HTML]{58C4DD}`, at its `tex`.
@@ -69,7 +69,7 @@ world_y = position_y + (y - (y_low + y_high) / 2) * height / (y_high - y_low)
 
 ## Log axes
 
-A quantity that grows or shrinks over many powers of ten, such as a tiny excess growing a millionfold, a concentration, or a decay, goes on a log axis. Needs sci_anim 0.25.0 or later. Give the axis `"scale": "log"`: each power of ten is then an equal step along it, and its ticks sit at powers of ten, labeled `10^{-6}`, `10^{0}` and so on. Either axis can be log, or both for a log-log plot, on which a power law is a straight line whose slope is its power. `../examples/log_growth.json` is a complete lesson: an excess growing from 10^-6 to 1 climbs a log axis in a straight line while a dot rides along it.
+A quantity that grows or shrinks over many powers of ten, such as a tiny excess growing a millionfold, a concentration, or a decay, goes on a log axis. Give the axis `"scale": "log"`: each power of ten is then an equal step along it, and its ticks sit at powers of ten, labeled `10^{-6}`, `10^{0}` and so on. Either axis can be log, or both for a log-log plot, on which a power law is a straight line whose slope is its power. `../examples/log_growth.json` is a complete lesson: an excess growing from 10^-6 to 1 climbs a log axis in a straight line while a dot rides along it.
 
 ```json
 "ax": { "type": "axes", "width": 8, "height": 5,
@@ -98,7 +98,7 @@ A log-log plot of y = x² from 0.01 to 100:
 
 ## Bar plots
 
-A quantity counted in groups, such as the plastic made in each of several years or the share of each polymer, is a `bar-plot`. Needs sci_anim 0.16.0 or later. Its axes' `x` is a category axis: `categories` in place of `range` and `spacing`, one label each, set in plain text below the axes' box. The plastic made in the first year of each decade, in million tonnes:
+A quantity counted in groups, such as the plastic made in each of several years or the share of each polymer, is a `bar-plot`. Its axes' `x` is a category axis: `categories` in place of `range` and `spacing`, one label each, set in plain text below the axes' box. The plastic made in the first year of each decade, in million tonnes:
 
 ```json
 "decades": { "type": "axes",
@@ -114,13 +114,13 @@ A quantity counted in groups, such as the plastic made in each of several years 
 - Each bar is 0.7 of its category's width and stands on the x axis. A negative value hangs below it, so give `y` a `range` below 0 for one. The part of a bar outside the axes' box is cut, as a curve is, with no error, so a value past the top of the y range draws to the top.
 - `create` grows the bars from the x axis one at a time, in category order, each taking the same share of the span. Give the span about half a second a bar.
 - Put the units in the y axis `label`, such as `\text{Mt}`, and the title in a `text` above the axes. Cite the data's source in a small `text` below the category labels, or in the narration.
-- A bar plot is placed by its axes, as a plot is. A `fade` fades every bar and a `recolor` changes every bar's `fill` and `stroke`. To point at one bar, name it in `bar`, beside `object`, by its index in category order from 0 (sci_anim 0.20.0 or later): a `highlight` lights a see-through frame around it that fills its category's width, and a `recolor` gives it colors of its own, which a later `recolor` of the whole plot leaves. `{ "type": "highlight", "object": "plastic", "bar": 7, "to": 1 }` lights 2020's bar. A bar index past the bars is `unknown_bar`, and a `bar` of an object that is not a bar plot is `not_bar_plot`, each at `bar`.
+- A bar plot is placed by its axes, as a plot is. A `fade` fades every bar and a `recolor` changes every bar's `fill` and `stroke`. To point at one bar, name it in `bar`, beside `object`, by its index in category order from 0: a `highlight` lights a see-through frame around it that fills its category's width, and a `recolor` gives it colors of its own, which a later `recolor` of the whole plot leaves. `{ "type": "highlight", "object": "plastic", "bar": 7, "to": 1 }` lights 2020's bar. A bar index past the bars is `unknown_bar`, and a `bar` of an object that is not a bar plot is `not_bar_plot`, each at `bar`.
 - `inspect` reports `bar_plot.bars`, each with its `category`, `value`, own `created` share, its whole `rectangle` in world units and pixels, `null` for a bar with no height, its `fill` and `stroke` colors, and its `glow` and `glow_color`. The axes report `x.categories`, and each category's tick with its `label_text`.
 - Category k, counted from 0, is at data x = k, so a `point-plot` or a `dot` on the same axes at x = k sits on its bar: a trend line over the bars is a `point-plot` through `[k, value]`.
 
 ## Tables
 
-Rows and columns of words, numbers or math, such as a table of derivatives or the genetic code, are one `table`. Needs sci_anim 0.18.0 or later. `rows` lists the rows from the top, each a list of its cells from the left. A cell is a string of plain text, `{ "tex": "..." }` for LaTeX math, or `""` for an empty cell:
+Rows and columns of words, numbers or math, such as a table of derivatives or the genetic code, are one `table`. `rows` lists the rows from the top, each a list of its cells from the left. A cell is a string of plain text, `{ "tex": "..." }` for LaTeX math, or `""` for an empty cell:
 
 ```json
 "rules": { "type": "table", "size": 0.45, "rulings": "header", "align": "left", "position": [0, -0.3, 0],
@@ -146,7 +146,7 @@ Rows and columns of words, numbers or math, such as a table of derivatives or th
 - `circle`, `dot`, `line`, `arrow`, `polygon`, `arc` and `path` are flat shapes. Their points are `[x, y]` measured from the object's `position`.
 - A shape needs a `stroke` to be created. `create` draws the stroke along the path, then fades the fill in.
 - A stroke's `width` is in world units: 0.04 is thin, 0.06 to 0.08 reads well for the main shape. `scale` never widens a stroke.
-- A dashed stroke has a dash pattern, `"stroke": { "color": "#888888", "width": 0.03, "dash": [0.1, 0.1] }`: dashes 0.1 long with gaps 0.1 long, in world units along the stroke as its width is, each from 0.01 to 100. Needs sci_anim 0.14.0 or later. Any flat shape's stroke and a plot's may be dashed, not a trail's or 3D axes' (`invalid`). Each part of the path starts with a dash and its last dash is cut where it ends, so a line placed by its ends keeps its dashes' length as it stretches, and a create draws the dashes one after another. An arrow's tip is drawn whole. A dash pattern of a morph's two looks switches halfway.
+- A dashed stroke has a dash pattern, `"stroke": { "color": "#888888", "width": 0.03, "dash": [0.1, 0.1] }`: dashes 0.1 long with gaps 0.1 long, in world units along the stroke as its width is, each from 0.01 to 100. Any flat shape's stroke and a plot's may be dashed, not a trail's or 3D axes' (`invalid`). Each part of the path starts with a dash and its last dash is cut where it ends, so a line placed by its ends keeps its dashes' length as it stretches, and a create draws the dashes one after another. An arrow's tip is drawn whole. A dash pattern of a morph's two looks switches halfway.
 - Mark an angle with an `arc` of `radius` about 0.5 at the vertex, from the first side's angle sweeping to the second's.
 - A `path` takes SVG path syntax in `d`, with y up.
 - A `line` needs `from` and `to` to differ. For a length that shrinks to nothing, such as the height of a point on the x axis, morph it into a line 0.002 long, or fade it out.
